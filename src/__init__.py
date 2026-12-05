@@ -29,14 +29,17 @@ from src.blueprints.helpbox import helpbox
 from src.blueprints.facility import facility
 from src.blueprints.equipment import equipment
 from src.blueprints.employee import employee
+from src.blueprints.mitos import mitos
 from src.blueprints.ota import ota
 
 from src.config import (
+    MONGO_COSMOS_READ_URI,
     MONGO_HOST,
     MONGO_PORT,
     MONGO_APOGRAFI_DB,
     MONGO_PSPED_DB,
     MONGO_SDAD_DB,
+    MONGO_MITOS_DB,
     MONGO_RESOURCES_DB,
     MONGO_USERNAME,
     MONGO_PASSWORD,
@@ -96,6 +99,12 @@ connect(
   alias=MONGO_RESOURCES_DB,
 )
 
+connect(
+  host=MONGO_COSMOS_READ_URI,
+  db=MONGO_MITOS_DB,
+  alias=MONGO_MITOS_DB,
+)
+
 # CORS configuration
 cors = CORS(
   app,
@@ -122,4 +131,5 @@ app.register_blueprint(helpbox, url_prefix="/helpbox")
 app.register_blueprint(facility, url_prefix="/facility")
 app.register_blueprint(equipment, url_prefix="/equipment")
 app.register_blueprint(employee, url_prefix="/employee")
+app.register_blueprint(mitos, url_prefix="/mitos")
 app.register_blueprint(ota, url_prefix="/ota")
