@@ -15,9 +15,7 @@ GRID_FIELDS = {
     "application_type": "metadata.process.application_type",
     "sync_status": "sync_status",
     "org_owner_name": "metadata.process.org_owner.title.el",
-    "provision_org_owner_name": (
-        "metadata.process.provision_org_owner_directory.title.el"
-    ),
+    "provision_org_owner_name": ("metadata.process.provision_org_directory"),
 }
 
 OUTPUT_FIELDS = (
@@ -26,7 +24,7 @@ OUTPUT_FIELDS = (
     "metadata.process.description",
     "metadata.process.alternative_titles",
     "metadata.process.org_owner",
-    "metadata.process.provision_org_owner_directory",
+    "metadata.process.provision_org_directory",
     "metadata.process.application_type",
     "metadata.process.application_submission_type",
     "sync_status",
@@ -60,24 +58,26 @@ def to_api_row(document):
             "name": get_path(org_owner, "title.el"),
         }
 
-    provision_org_owners = []
-    for owner in process.get("provision_org_owner_directory") or []:
-        provision_org_owners.append({
-            "id": owner.get("id"),
-            "name": get_path(owner, "title.el"),
-        })
+    # provision_org_owners = []
+    # for owner in process.get("provision_org_directory") or []:
+    #     print(f"Processing provision_org_directory owner: {owner}")  # Debugging line
+    #     provision_org_owners.append(
+    #         {
+    #             owner.get("id"),
+    #             "name": get_path(owner, "title.el"),
+    #         }
+    #     )
 
     return {
         "org_owner": org_owner_result,
-        "provision_org_owner_directory": provision_org_owners,
+        # "provision_org_directory": provision_org_owners,
+        "provision_org_directory": process.get("provision_org_directory", []),
         "service_id": document.get("service_id"),
         "description": process.get("description"),
         "official_title": process.get("official_title"),
         "alternative_titles": process.get("alternative_titles", []),
         "application_type": process.get("application_type"),
-        "application_submission_type": (
-            process.get("application_submission_type", [])
-        ),
+        "application_submission_type": (process.get("application_submission_type", [])),
         "sync_status": document.get("sync_status"),
     }
 
@@ -90,9 +90,7 @@ def get_all_mitos_with_pagination():
 
         # AG Grid may send `filter` or `filterModel`, depending on your setup.
         filter_data = json.loads(
-            request.args.get("filterModel")
-            or request.args.get("filter")
-            or "{}"
+            request.args.get("filterModel") or request.args.get("filter") or "{}"
         )
 
         query = Q()
@@ -123,9 +121,7 @@ def get_all_mitos_with_pagination():
             db_field = GRID_FIELDS.get(grid_col)
 
             if db_field and direction in ("asc", "desc"):
-                order_by.append(
-                    f"-{db_field}" if direction == "desc" else db_field
-                )
+                order_by.append(f"-{db_field}" if direction == "desc" else db_field)
 
         # A deterministic sort helps pagination when the selected sort values
         # are the same. Add only if this field is indexed in the Cosmos policy.
@@ -136,11 +132,7 @@ def get_all_mitos_with_pagination():
         if order_by:
             queryset = queryset.order_by(*order_by)
 
-        queryset = (
-            queryset
-            .skip((page - 1) * page_size)
-            .limit(page_size)
-        )
+        queryset = queryset.skip((page - 1) * page_size).limit(page_size)
 
         rows = [to_api_row(doc.to_mongo().to_dict()) for doc in queryset]
 
@@ -151,16 +143,17 @@ def get_all_mitos_with_pagination():
 
         rows = [
             to_api_row(doc.to_mongo().to_dict())
-            for doc in queryset
-                .order_by(*order_by)
-                .skip((page - 1) * page_size)
-                .limit(page_size)
+            for doc in queryset.order_by(*order_by)
+            .skip((page - 1) * page_size)
+            .limit(page_size)
         ]
 
         return jsonify({"rows": rows, "total": total}), 200
 
     except (ValueError, json.JSONDecodeError) as exc:
-        return jsonify({"error": f"Invalid pagination/filter/sort parameter: {exc}"}), 400
+        return jsonify(
+            {"error": f"Invalid pagination/filter/sort parameter: {exc}"}
+        ), 400
     except Exception as exc:
         # Log the exception server-side; return an appropriate server error.
         current_app.logger.exception("Failed to fetch paginated Mitos")
