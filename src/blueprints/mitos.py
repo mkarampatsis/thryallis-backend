@@ -5,6 +5,7 @@ from flask import current_app
 from src.models.mitos.mitos import Mitos
 from bson import json_util
 from mongoengine.queryset.visitor import Q
+import re
 
 mitos = Blueprint("mitos", __name__)
 
@@ -93,14 +94,16 @@ def get_all_mitos_with_pagination():
             request.args.get("filterModel") or request.args.get("filter") or "{}"
         )
 
+        print(f"Received filter data: {filter_data}")  # Debugging line
+
         query = Q()
 
-        # This handles simple text filters shaped like:
-        # {"official_title": {"filter": "tax"}}
-        # and AG Grid's text filter shape:
-        # {"official_title": {"filterType":"text","type":"contains","filter":"tax"}}
         for grid_col, condition in filter_data.items():
-            db_field = GRID_FIELDS.get(grid_col)
+            # transformed_grid_col = re.sub(r"[._]", "__", grid_col)
+            transformed_grid_col = re.sub(r"[.]", "_", grid_col)
+            db_field = GRID_FIELDS.get(transformed_grid_col)
+            transfromed_db_field = re.sub(r"[.]", "__", db_field) if db_field else None
+            # print(f"Processing filter for grid_col: {grid_col}, db_field: {transfromed_db_field}, condition: {condition}")  # Debugging line
             if not db_field or not isinstance(condition, dict):
                 continue
 
@@ -108,8 +111,9 @@ def get_all_mitos_with_pagination():
             if value is None or value == "":
                 continue
 
-            query &= Q(**{f"{db_field}__icontains": value})
-
+            # query &= Q(**{f"{db_field}__icontains": value})
+            query &= Q(**{f"{transfromed_db_field}__icontains": value})
+        # print(f"Constructed query: {query}")  # Debugging line
         # AG Grid sends sortModel as a JSON array, e.g.
         # [{"colId":"official_title","sort":"asc"}]
         sort_model = json.loads(request.args.get("sortModel", "[]"))
