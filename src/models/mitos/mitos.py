@@ -20,6 +20,16 @@ class Mitos(me.Document):
   metadata = me.DictField()
   service_id = me.StringField()
   sync_status = me.StringField()
+  last_updated = me.DateTimeField()
+  uuid = me.StringField()
+  title = me.StringField()
+  ns = me.StringField()
+  index = me.IntField()
+  first_seen_at = me.DateTimeField()
+  last_seen_at = me.DateTimeField()
+  last_run_id = me.StringField()
+  url = me.StringField()
+  content_hash = me.StringField()
 
   def to_dict(self):
     return self.to_mongo().to_dict()

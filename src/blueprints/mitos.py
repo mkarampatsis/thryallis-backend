@@ -162,3 +162,36 @@ def get_all_mitos_with_pagination():
         # Log the exception server-side; return an appropriate server error.
         current_app.logger.exception("Failed to fetch paginated Mitos")
         return jsonify({"error": "Failed to fetch services"}), 500
+
+@mitos.route("/organization/<string:code>", methods=["GET"])
+def get_mitos_by_organization(code: str):
+    try:
+        organization = Mitos.objects(metadata__process__org_owner__id=code).only(*OUTPUT_FIELDS)
+        return Response(
+            organization.to_json(),
+            mimetype="application/json",
+            status=200,
+        )
+    except Mitos.DoesNotExist:
+        return Response(
+            json.dumps({"error": f"Δεν βρέθηκαν διαδικασίες για τον φορέα με κωδικό {code}"}),
+            mimetype="application/json",
+            status=404,
+        )
+
+
+@mitos.route("/organization/<string:code>", methods=["GET"])
+def get_mitos_by_organizational_unit(code: str):
+    try:
+        organization = Mitos.objects(metadata__process__org_owner__id=code).only(*OUTPUT_FIELDS)
+        return Response(
+            organization.to_json(),
+            mimetype="application/json",
+            status=200,
+        )
+    except Mitos.DoesNotExist:
+        return Response(
+            json.dumps({"error": f"Δεν βρέθηκαν διαδικασίες για τον φορέα με κωδικό {code}"}),
+            mimetype="application/json",
+            status=404,
+        )    
