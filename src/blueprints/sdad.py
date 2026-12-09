@@ -122,15 +122,17 @@ def get_all_organizations_with_pagination():
 #   )
 
 
-# @sdad.route("/organization/<string:code>")
-# def get_organization_enhanced(code: str):
-#   try:
-#     doc = Organization.objects().get(code=code)
-#     return Response(doc.to_json_enhanced(), mimetype="application/json", status=200)
-#   except Exception as e:
-#     error = {"error": str(e)}
-#     return Response(json.dumps(error), mimetype="application/json", status=404)
-
+@sdad.route("/organization/<string:code>")
+def get_organization(code: str):
+  try:
+    doc = Organization.objects().get(code=code)
+    return Response(doc.to_json(), mimetype="application/json", status=200)
+  except Organization.DoesNotExist:
+    return Response(
+      json.dumps({"error": f"Δεν βρέθηκε φορέας με κωδικό {code}"}), 
+      mimetype="application/json", 
+      status=404
+    )
 
 # @sdad.route("/organization/<string:label>/label")
 # def get_organization_label(label: str):
@@ -231,7 +233,7 @@ def get_organizational_unit(code: str):
     try:
         monada = OrganizationalUnit.objects.get(code=code)
         return Response(
-            monada.to_json_enhanced(),
+            monada.to_json(),
             mimetype="application/json",
             status=200,
         )

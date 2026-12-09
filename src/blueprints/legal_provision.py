@@ -3,7 +3,8 @@ from flask_jwt_extended import get_jwt_identity, jwt_required
 from mongoengine import DoesNotExist
 from src.models.psped.foreas import Foreas
 from src.models.psped.remit import Remit
-from src.models.apografi.organizational_unit import OrganizationalUnit as Monada
+# from src.models.apografi.organizational_unit import OrganizationalUnit as Monada
+from src.models.sdad.organizational_unit import OrganizationalUnit as Monada
 from src.models.psped.legal_act import LegalAct
 from src.models.psped.legal_provision import LegalProvision, RegulatedObject
 from src.models.psped.change import Change

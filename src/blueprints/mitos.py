@@ -173,7 +173,7 @@ def get_mitos_by_organization(code: str):
 @mitos.route("/organizationalUnit/<string:code>", methods=["GET"])
 def get_mitos_by_organizational_unit(code: str):
     try:
-        organization = Mitos.objects(metadata__process__org_owner__id=code).only(*OUTPUT_FIELDS)
+        organization = Mitos.objects(metadata__process__provision_org_owner_directory__id=code).only(*OUTPUT_FIELDS)
         return Response(
             organization.to_json(),
             mimetype="application/json",
