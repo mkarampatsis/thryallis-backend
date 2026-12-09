@@ -16,7 +16,7 @@ GRID_FIELDS = {
     "application_type": "metadata.process.application_type",
     "sync_status": "sync_status",
     "org_owner_name": "metadata.process.org_owner.title.el",
-    "provision_org_owner_name": ("metadata.process.provision_org_directory"),
+    "provision_org_owner_directory": ("metadata.process.provision_org_owner_directory.title.el"),
 }
 
 OUTPUT_FIELDS = (
@@ -25,7 +25,7 @@ OUTPUT_FIELDS = (
     "metadata.process.description",
     "metadata.process.alternative_titles",
     "metadata.process.org_owner",
-    "metadata.process.provision_org_directory",
+    "metadata.process.provision_org_owner_directory",
     "metadata.process.application_type",
     "metadata.process.application_submission_type",
     "sync_status",
@@ -59,20 +59,9 @@ def to_api_row(document):
             "name": get_path(org_owner, "title.el"),
         }
 
-    # provision_org_owners = []
-    # for owner in process.get("provision_org_directory") or []:
-    #     print(f"Processing provision_org_directory owner: {owner}")  # Debugging line
-    #     provision_org_owners.append(
-    #         {
-    #             owner.get("id"),
-    #             "name": get_path(owner, "title.el"),
-    #         }
-    #     )
-
     return {
         "org_owner": org_owner_result,
-        # "provision_org_directory": provision_org_owners,
-        "provision_org_directory": process.get("provision_org_directory", []),
+        "provision_org_owner_directory": process.get("provision_org_owner_directory", []),
         "service_id": document.get("service_id"),
         "description": process.get("description"),
         "official_title": process.get("official_title"),
@@ -107,13 +96,14 @@ def get_all_mitos_with_pagination():
             if not db_field or not isinstance(condition, dict):
                 continue
 
-            value = condition.get("filter")
+            # value = condition.get("filter")
+            value = condition.get("filter") if isinstance(condition, dict) else None
             if value is None or value == "":
                 continue
 
             # query &= Q(**{f"{db_field}__icontains": value})
             query &= Q(**{f"{transfromed_db_field}__icontains": value})
-        # print(f"Constructed query: {query}")  # Debugging line
+            print(f"Constructed query: {query}")  # Debugging line
         # AG Grid sends sortModel as a JSON array, e.g.
         # [{"colId":"official_title","sort":"asc"}]
         sort_model = json.loads(request.args.get("sortModel", "[]"))
@@ -174,13 +164,13 @@ def get_mitos_by_organization(code: str):
         )
     except Mitos.DoesNotExist:
         return Response(
-            json.dumps({"error": f"Δεν βρέθηκαν διαδικασίες για τον φορέα με κωδικό {code}"}),
+            json.dumps({"message": f"Δεν βρέθηκαν διαδικασίες για τον φορέα με κωδικό {code}"}),
             mimetype="application/json",
             status=404,
         )
 
 
-@mitos.route("/organization/<string:code>", methods=["GET"])
+@mitos.route("/organizationalUnit/<string:code>", methods=["GET"])
 def get_mitos_by_organizational_unit(code: str):
     try:
         organization = Mitos.objects(metadata__process__org_owner__id=code).only(*OUTPUT_FIELDS)
@@ -191,7 +181,7 @@ def get_mitos_by_organizational_unit(code: str):
         )
     except Mitos.DoesNotExist:
         return Response(
-            json.dumps({"error": f"Δεν βρέθηκαν διαδικασίες για τον φορέα με κωδικό {code}"}),
+            json.dumps({"message": f"Δεν βρέθηκαν διαδικασίες για την μονάδα με κωδικό {code}"}),
             mimetype="application/json",
             status=404,
         )    
